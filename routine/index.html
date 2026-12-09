@@ -185,6 +185,14 @@ dialog::backdrop{background:rgba(20,27,51,.5)}
 .set select{height:48px;border:1px solid var(--field);background:var(--bg);border-radius:12px;padding:0 12px;font:inherit;color:var(--ink);min-width:160px}
 .set .btn{flex:none;height:44px;font-size:.9375rem;padding:0 18px}
 .set .row{display:flex;gap:8px;flex-wrap:wrap}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.set .ok{color:var(--lake);font-weight:500;margin:0}
+.set .field{margin:12px 0 10px}
+.secret{display:flex;align-items:center;flex-wrap:wrap;gap:0 10px;margin-bottom:4px}
+.secret code{font-size:.8125rem;background:var(--sunk);padding:3px 8px;border-radius:6px;margin-right:auto;overflow-wrap:anywhere}
+.tg-err{color:#b3261e;font-size:.875rem;margin:4px 0 8px}
+.tg-err:empty{display:none}
+@media (prefers-color-scheme:dark){.tg-err{color:#ffb4ab}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -220,7 +228,7 @@ dialog::backdrop{background:rgba(20,27,51,.5)}
       <button class="link" id="setBtn">설정</button>
       <button class="link" id="testBtn">알람 소리 들어보기</button>
     </div>
-    <p>알람은 이 페이지가 열려 있을 때 울려요. 앱을 닫아도 알림을 받으려면 설정에서 캘린더로 내보내세요.</p>
+    <p id="footNote">알람은 이 페이지가 열려 있을 때 울려요. 앱을 닫아도 알림을 받으려면 설정에서 텔레그램 알림을 켜세요.</p>
   </footer>
 </main>
 
@@ -271,6 +279,11 @@ dialog::backdrop{background:rgba(20,27,51,.5)}
     <label class="switch"><span><b style="font-weight:500">체크할 때 소리와 진동</b></span><input type="checkbox" id="fbToggle" role="switch"></label>
   </section>
   <section class="set">
+    <h3>텔레그램 알림</h3>
+    <p id="tgSum">앱을 닫아 둬도 루틴 시간마다 텔레그램으로 알려드려요.</p>
+    <button type="button" class="btn" id="tgBtn">설정하기</button>
+  </section>
+  <section class="set">
     <h3>캘린더로 내보내기</h3>
     <p>루틴을 반복 일정으로 휴대폰 캘린더에 추가해요. 앱을 닫아도 캘린더 알림이 울려요. 앱에서 완료해도 캘린더 알림은 그대로 울려요.</p>
     <button type="button" class="btn" id="icsBtn">캘린더 파일 저장</button>
@@ -285,6 +298,42 @@ dialog::backdrop{background:rgba(20,27,51,.5)}
     </div>
   </section>
   <div class="actions"><button type="button" class="btn quiet" data-close style="flex:1">닫기</button></div>
+</dialog>
+
+<dialog class="sheet" id="tgSheet" aria-labelledby="tgTitle">
+  <div class="grip" aria-hidden="true"></div>
+  <h2 id="tgTitle">텔레그램 알림</h2>
+  <section class="set" id="tg1">
+    <h3>1. 봇 만들기</h3>
+    <div id="tg1Todo">
+      <p>텔레그램에서 BotFather에게 <b>/newbot</b>을 보내고 봇 이름과 아이디(끝이 bot)를 정하면 토큰을 보내줘요. 그 토큰을 복사해서 아래에 붙여넣으세요.</p>
+      <a class="btn quiet" href="https://t.me/BotFather" target="_blank" rel="noopener">BotFather 열기</a>
+      <label class="field"><span>봇 토큰</span><input type="text" id="tgToken" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="123456789:AA…"></label>
+      <button type="button" class="btn" id="tgTokenBtn">확인</button>
+    </div>
+    <p class="ok" id="tg1Done" hidden></p>
+  </section>
+  <section class="set" id="tg2" hidden>
+    <h3>2. 봇과 대화 시작</h3>
+    <div id="tg2Todo">
+      <p>아래 버튼으로 봇을 열어 <b>시작</b>을 누른 다음 이 화면으로 돌아오세요. 그러면 저절로 연결돼요.</p>
+      <a class="btn" id="tgStart" target="_blank" rel="noopener">텔레그램에서 봇 열기</a>
+    </div>
+    <p class="ok" id="tg2Done" hidden>✓ 연결됐어요. 텔레그램 대화방에 알림 목록을 고정해 뒀어요.</p>
+  </section>
+  <section class="set" id="tg3" hidden>
+    <h3>3. 앱을 닫아도 알림 받기</h3>
+    <div id="tg3Todo">
+      <p>앱을 닫아 둔 동안에는 GitHub이 5분마다 목록을 확인해서 알림을 보내요. GitHub의 비밀값 등록 화면에서 아래 두 값을 하나씩 등록하세요. Name에 이름을, Secret에 값을 붙여넣고 <b>Add secret</b>을 누르면 돼요.</p>
+      <div class="secret"><code>TELEGRAM_BOT_TOKEN</code><button type="button" class="link" data-copy="TELEGRAM_BOT_TOKEN">이름 복사</button><button type="button" class="link" data-copy-val="token">값 복사</button></div>
+      <div class="secret"><code>TELEGRAM_CHAT_ID</code><button type="button" class="link" data-copy="TELEGRAM_CHAT_ID">이름 복사</button><button type="button" class="link" data-copy-val="chat">값 복사</button></div>
+      <a class="btn" id="tgGh" target="_blank" rel="noopener">GitHub에서 등록하기</a>
+      <p style="margin:10px 0 0">두 값을 등록하고 10분쯤 지나면 텔레그램으로 '알림 서버가 연결됐어요' 메시지가 와요.</p>
+    </div>
+    <p class="ok" id="tg3Done" hidden>✓ 알림 서버가 연결됐어요. 앱을 닫아 둬도 루틴 시간마다 텔레그램으로 알려드려요. GitHub이 늦게 실행되면 알림이 몇 분 늦을 수 있어요.</p>
+  </section>
+  <p class="tg-err" id="tgErr" role="alert"></p>
+  <div class="actions"><button type="button" class="btn danger" id="tgOff" hidden>연결 끊기</button><button type="button" class="btn quiet" data-close style="flex:1">닫기</button></div>
 </dialog>
 
 <dialog class="alarm" id="alarm" aria-labelledby="alarmTitle">
@@ -327,7 +376,8 @@ let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch { S = seed(); }
 const normalize = () => { S.log ||= {}; S.fired ||= {}; S.snooze ||= []; S.skip ||= {}; if(typeof S.dayStart!=='number') S.dayStart=240; if(typeof S.feedback!=='boolean') S.feedback=true; };
 normalize();
-const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const persist = () => localStorage.setItem(KEY, JSON.stringify(S));
+const save = () => { persist(); tgQueue(); };
 
 /* ---------- logical day: the day starts at S.dayStart (e.g. 04:00) ---------- */
 const logicalDate = () => new Date(Date.now() - S.dayStart*60000);
@@ -545,7 +595,7 @@ $('#allAdd').onclick=()=>openSheet();
 /* ---------- settings ---------- */
 const dsSel=$('#dayStart');
 [[0,'자정 (0시)'],[60,'새벽 1시'],[120,'새벽 2시'],[180,'새벽 3시'],[240,'새벽 4시'],[300,'새벽 5시'],[360,'새벽 6시']].forEach(([v,t])=>{ const o=document.createElement('option'); o.value=v; o.textContent=t; dsSel.appendChild(o); });
-$('#setBtn').onclick=()=>{ dsSel.value=S.dayStart; $('#fbToggle').checked=S.feedback; $('#setSheet').showModal(); };
+$('#setBtn').onclick=()=>{ dsSel.value=S.dayStart; $('#fbToggle').checked=S.feedback; drawTg(); $('#setSheet').showModal(); tgQueue(true); };
 $('#fbToggle').onchange=e=>{ S.feedback=e.target.checked; save(); if(S.feedback){ unlock(); tick2(); } };
 dsSel.onchange=()=>{ S.dayStart=+dsSel.value; S.fired={}; save(); render(); toast('하루 시작 시각을 바꿨어요'); };
 
@@ -575,14 +625,14 @@ $('#icsBtn').onclick=()=>{
   download('오늘의-루틴.ics',buildICS(),'text/calendar');
   toast('캘린더 파일을 저장했어요. 파일을 열면 캘린더에 추가돼요');
 };
-$('#backupBtn').onclick=()=>{ download(`루틴-백업-${today()}.json`,JSON.stringify({app:'today-routine',version:1,data:S},null,1),'application/json'); toast('백업 파일을 저장했어요'); };
+$('#backupBtn').onclick=()=>{ download(`루틴-백업-${today()}.json`,JSON.stringify({app:'today-routine',version:1,data:{...S,tg:undefined}},null,1),'application/json'); toast('백업 파일을 저장했어요'); };
 $('#restoreBtn').onclick=()=>$('#restoreFile').click();
 $('#restoreFile').onchange=async e=>{
   const f=e.target.files[0]; e.target.value=''; if(!f) return;
   try{
     const j=JSON.parse(await f.text()), data=j.data||j;
     if(!Array.isArray(data.routines) || !data.routines.every(r=>r.id&&r.title&&/^\d\d:\d\d$/.test(r.time)&&Array.isArray(r.days))) throw 0;
-    const prev=JSON.stringify(S); S=data; normalize(); save(); render(); $('#setSheet').close();
+    const prev=JSON.stringify(S); S={...data,tg:S.tg}; normalize(); save(); render(); $('#setSheet').close();
     toast(`루틴 ${S.routines.length}개를 불러왔어요`,()=>{ S=JSON.parse(prev); save(); render(); });
   }catch{ toast('백업 파일이 아니에요. 이 앱에서 저장한 .json 파일을 고르세요'); }
 };
@@ -634,6 +684,127 @@ function tick(){
   const sig=k+nm; if(sig!==lastSig && !document.querySelector('dialog.sheet[open]')){ lastSig=sig; render(); }
 }
 
+/* ---------- telegram (.github/workflows/routine-telegram.yml sends while the app is closed) ----------
+   The bot chat holds one pinned message listing the routines with alarms on. The app rewrites it
+   whenever they change; the GitHub workflow reads it every 5 minutes. Keep tgText in step with
+   parse() in .github/scripts/routine-telegram.mjs. */
+const GH_REPO = location.hostname.endsWith('.github.io') ? `${location.hostname.split('.')[0]}/${location.pathname.split('/')[1]}` : 'jeoongw/Box';
+const tz = () => { try{ return Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Seoul'; }catch{ return 'Asia/Seoul'; } };
+async function tg(method,params={},token=S.tg&&S.tg.token){
+  const body=new URLSearchParams();
+  for(const [k,v] of Object.entries(params)) body.append(k,typeof v==='object'?JSON.stringify(v):String(v));
+  let j;
+  try{ j=await (await fetch(`https://api.telegram.org/bot${token}/${method}`,{method:'POST',body})).json(); }
+  catch{ throw new Error('텔레그램에 연결하지 못했어요. 인터넷 연결을 확인하세요.'); }
+  if(j.ok) return j.result;
+  const d=j.description||'';
+  throw Object.assign(new Error(
+    j.error_code===401||j.error_code===404 ? '토큰이 맞지 않아요. BotFather가 보낸 토큰을 다시 붙여넣으세요.' :
+    /blocked/i.test(d) ? '텔레그램에서 이 봇을 차단해 두었어요. 봇 대화방에서 차단을 풀어 주세요.' :
+    `텔레그램 오류: ${d}`),{code:j.error_code,raw:d});
+}
+function tgText(server){
+  const k=today(), d=logicalDate(), done=new Set(S.log[k]||[]), skip=new Set(S.skip[k]||[]);
+  const list=S.routines.filter(r=>r.alarm).sort((a,b)=>at(a)-at(b));
+  const L=['🔔 루틴 알림 목록','앱에서 루틴을 바꾸면 이 목록도 저절로 바뀌어요.',''];
+  for(const r of list) L.push(`${done.has(r.id)?'✅ ':skip.has(r.id)?'⏭ ':''}${r.time} ${daysLabel(r.days)} · ${r.title.replace(/\s+/g,' ').trim()}`);
+  if(!list.length) L.push('알람이 켜진 루틴이 없어요.');
+  L.push('');
+  if(list.some(r=>done.has(r.id)||skip.has(r.id))) L.push(`✅ 끝냄 · ⏭ 건너뜀 (${d.getMonth()+1}월 ${d.getDate()}일)`);
+  L.push(`⚙ ${tz()} · 하루 시작 ${pad(Math.floor(S.dayStart/60))}:${pad(S.dayStart%60)} · ${k}`, `🔌 알림 서버: ${server?'연결됨':'연결 확인 중'}`);
+  return L.join('\n');
+}
+let tgBusy=false, tgAgain=false, tgT, tgNote='';
+function tgQueue(force){
+  const t=S.tg; if(!t||!t.chat) return;
+  if(!force && t.text===tgText(t.server)) return;
+  clearTimeout(tgT); tgT=setTimeout(tgSync,force?0:800);
+}
+async function tgSync(){
+  const t=S.tg; if(!t||!t.chat) return;
+  if(tgBusy){ tgAgain=true; return; } tgBusy=true;
+  try{
+    const pin=(await tg('getChat',{chat_id:t.chat})).pinned_message;
+    const ours=!!pin && pin.message_id===t.msg;
+    if(ours && (pin.text||'').includes('알림 서버: 연결됨')) t.server=true;   // the workflow marks this on its first run
+    const text=tgText(t.server);
+    if(!ours || pin.text!==text){
+      if(t.msg) try{ await tg('editMessageText',{chat_id:t.chat,message_id:t.msg,text}); }
+        catch(e){ if(/not found|can't be edited/.test(e.raw)) t.msg=0; else if(!/not modified/.test(e.raw)) throw e; }
+      if(!t.msg) t.msg=(await tg('sendMessage',{chat_id:t.chat,text,disable_notification:true})).message_id;
+      if(!ours) await tg('pinChatMessage',{chat_id:t.chat,message_id:t.msg,disable_notification:true});
+    }
+    t.text=text; t.err='';
+  }catch(e){ t.err=e.message; }
+  finally{ tgBusy=false; if(S.tg===t) persist(); drawTg(); if(tgAgain){ tgAgain=false; tgQueue(true); } }
+}
+// step 2: wait for the user to press Start in the bot chat
+let tgPolling=false;
+async function tgPoll(){
+  const t=S.tg; if(tgPolling||!t||!t.bot||t.chat||!$('#tgSheet').open||document.hidden) return;
+  tgPolling=true;
+  try{
+    const ups=await tg('getUpdates',{timeout:0,allowed_updates:['message']});
+    if(ups.length) await tg('getUpdates',{offset:ups[ups.length-1].update_id+1,timeout:0});
+    const m=ups.map(u=>u.message).filter(m=>m&&m.chat&&m.chat.type==='private').pop();
+    if(m && S.tg===t){
+      Object.assign(t,{chat:m.chat.id,msg:0,server:false,text:''}); persist(); tgNote='';
+      await tg('sendMessage',{chat_id:t.chat,text:'✅ 오늘의 루틴과 연결됐어요.\n알람이 켜진 루틴 목록을 고정해 둘게요. 앱에서 루틴을 바꾸면 이 목록도 저절로 바뀌어요.'});
+      await tgSync();
+      $('#tg3 .link').focus();
+    } else tgNote='';
+  }catch(e){ tgNote=e.message; }
+  finally{ tgPolling=false; drawTg(); }
+}
+function drawTg(){
+  const t=S.tg||{}, linked=!!t.chat;
+  $('#tgSum').textContent = linked ? `@${t.bot} 봇으로 알려드려요. ${t.server?'알림 서버도 연결됐어요.':'3단계(GitHub 등록)를 마치면 앱을 닫아도 알림이 와요.'}${t.err?' 목록을 올리지 못했어요. 다시 시도할게요.':''}`
+    : t.bot ? '설정을 마치지 않았어요. 이어서 해 주세요.' : '앱을 닫아 둬도 루틴 시간마다 텔레그램으로 알려드려요.';
+  $('#tgBtn').textContent = linked||t.bot ? '텔레그램 알림 관리' : '설정하기';
+  $('#tg1Todo').hidden=!!t.bot; $('#tg1Done').hidden=!t.bot; $('#tg1Done').textContent=t.bot?`✓ @${t.bot} 봇을 확인했어요.`:'';
+  $('#tg2').hidden=!t.bot; $('#tg2Todo').hidden=linked; $('#tg2Done').hidden=!linked;
+  if(t.bot) $('#tgStart').href=`https://t.me/${t.bot}?start=routine`;
+  $('#tg3').hidden=!linked; $('#tg3Todo').hidden=!!t.server; $('#tg3Done').hidden=!t.server;
+  $('#tgGh').href=`https://github.com/${GH_REPO}/settings/secrets/actions/new`;
+  $('#tgOff').hidden=!t.bot; $('#tgOff').textContent=linked?'연결 끊기':'처음부터 다시';
+  $('#tgErr').textContent = tgNote || (t.err?`텔레그램에 알림 목록을 올리지 못했어요. ${t.err}`:'');
+  $('#footNote').textContent = linked&&t.server ? '알람은 이 페이지가 열려 있을 때 울리고, 앱을 닫아 둔 동안에는 텔레그램으로 알려드려요.'
+    : '알람은 이 페이지가 열려 있을 때 울려요. 앱을 닫아도 알림을 받으려면 설정에서 텔레그램 알림을 켜세요.';
+}
+$('#tgBtn').onclick=()=>{ tgNote=''; drawTg(); $('#tgSheet').showModal(); if(S.tg&&S.tg.chat) tgQueue(true); else tgPoll(); };
+$('#tgSheet').addEventListener('close',()=>{ tgNote=''; drawTg(); });
+$('#tgTokenBtn').onclick=async()=>{
+  const token=$('#tgToken').value.replace(/\s/g,'');
+  if(!/^\d+:[\w-]{20,}$/.test(token)){ tgNote='토큰 모양이 아니에요. BotFather가 보낸 123456789:AA… 형태의 값을 통째로 붙여넣으세요.'; drawTg(); $('#tgToken').focus(); return; }
+  const b=$('#tgTokenBtn'); b.disabled=true; tgNote='';
+  try{ const me=await tg('getMe',{},token); S.tg={token,bot:me.username}; persist(); $('#tgToken').value=''; }
+  catch(e){ tgNote=e.message; }
+  b.disabled=false; drawTg();
+  if(S.tg) $('#tgStart').focus();
+};
+$('#tgToken').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); $('#tgTokenBtn').click(); } });
+document.querySelectorAll('#tgSheet [data-copy],#tgSheet [data-copy-val]').forEach(b=>b.onclick=async()=>{
+  const v=b.dataset.copy || String(b.dataset.copyVal==='token'?S.tg.token:S.tg.chat);
+  try{ await navigator.clipboard.writeText(v); }
+  catch{ const ta=document.createElement('textarea'); ta.value=v; b.after(ta); ta.select(); document.execCommand('copy'); ta.remove(); b.focus(); }
+  const o=b.textContent; b.textContent='복사했어요'; setTimeout(()=>b.textContent=o,1600);
+});
+$('#tgOff').onclick=async()=>{
+  const t=S.tg; if(!t) return;
+  if(t.chat){
+    if(!confirm('텔레그램 알림을 끌까요? 고정된 알림 목록을 지워서 더는 알림이 가지 않아요.')) return;
+    try{
+      if(t.msg){
+        await tg('editMessageText',{chat_id:t.chat,message_id:t.msg,text:'🔕 텔레그램 알림을 껐어요.\n앱 설정에서 다시 켤 수 있어요.'}).catch(e=>{ if(!/not modified|not found|can't be edited/.test(e.raw)) throw e; });
+        await tg('unpinChatMessage',{chat_id:t.chat,message_id:t.msg}).catch(()=>{});
+      }
+    }catch(e){ if(e.code!==401){ tgNote=`끄지 못했어요. ${e.message}`; drawTg(); return; } }
+  }
+  clearTimeout(tgT); S.tg=undefined; tgNote=''; persist(); drawTg(); $('#tgToken').focus();
+};
+setInterval(tgPoll,2500);
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) return; tgPoll(); tgQueue(true); });
+
 /* ---------- toast with undo ---------- */
 let toastT, toastMs=0, toastBack=null;
 const T=$('#toast');
@@ -655,7 +826,7 @@ T.addEventListener('focusout',e=>{ if(!T.contains(e.relatedTarget)) armToast(); 
 T.addEventListener('pointerenter',()=>clearTimeout(toastT));
 T.addEventListener('pointerleave',()=>{ if(!T.contains(document.activeElement)) armToast(); });
 
-render(); setInterval(tick,10000); setTimeout(tick,500);
+render(); drawTg(); tgQueue(true); setInterval(tick,10000); setTimeout(tick,500);
 </script>
 </body>
 </html>

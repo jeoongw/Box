@@ -1,0 +1,38 @@
+# Telegram reminders for the routine app. See .github/scripts/routine-telegram.mjs.
+# Needs two repository secrets, which the app's 텔레그램 알림 screen walks the user through:
+# TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID. Without them each run ends at once.
+name: 루틴 텔레그램 알림
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write   # read earlier runs; keep the schedule enabled
+  contents: read
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - name: Send due reminders
+        run: node .github/scripts/routine-telegram.mjs
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GITHUB_TOKEN: ${{ github.token }}
+      # GitHub turns off schedules in public repositories after 60 days without activity.
+      # Re-enabling once a day keeps the reminders running.
+      - name: Keep the schedule enabled
+        if: github.event_name == 'schedule'
+        run: |
+          if [ "$(date -u +%H)" = "00" ]; then
+            gh api -X PUT "repos/${{ github.repository }}/actions/workflows/routine-telegram.yml/enable" || true
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
