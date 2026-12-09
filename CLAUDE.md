@@ -1,6 +1,7 @@
 # Box
 
 - `routine/`: 오늘의 루틴 웹앱 (단일 `index.html`, 빌드 없음). GitHub Pages로 배포: https://jeoongw.github.io/Box/routine/
+- 텔레그램 알림: `.github/workflows/routine-telegram.yml`이 5분마다 `.github/scripts/routine-telegram.mjs`를 실행. 앱이 봇 대화방에 고정해 둔 루틴 목록 메시지를 읽어 보냄 (목록 형식은 앱의 `tgText`와 스크립트의 `parse`가 맞물림). 저장소 Secret `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` 필요.
 
 ## 작업 방식 (사용자 지시)
 
