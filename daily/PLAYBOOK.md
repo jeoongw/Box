@@ -41,13 +41,22 @@
 
 ## 1. 사용할 커넥터·스킬
 
+**디자인 방법론은 `refero-design` 스킬**(`.claude/skills/refero-design/`)을 따른다: 리서치 → 방향 고정(reference lock) → 결정 기록(decision ledger) → 제작 → 품질 게이트·시각 QA. 다른 디자인 스킬은 이 흐름 안에서 보조로만 쓴다.
+
+역할 분담 (스킬의 "출처마다 한정된 역할" 원칙):
+- **색 = Pinterest.** 팔레트와 무드는 핀에서 가져온다. 이것이 사용자 요청이다.
+- **타이포·여백·표면 감각 = Refero 스타일.** 팔레트는 Pinterest 것을 쓰고, 스타일에서는 글꼴 성격·크기 체계·밀도·모서리·그림자 규칙을 가져온다.
+- **구성·흐름 = Appllama + Refero 화면·흐름.** 첫 화면, 온보딩, 페이월, 핵심 화면의 순서와 정보 구조.
+
+예약 실행은 사람이 지켜보지 않으므로, 스킬이 "방향 3개를 만들고 사용자에게 고르게 하라"고 할 때도 멈추지 않는다. 가장 근거가 강한 방향 하나로 만들고, 나머지 두 방향은 NOTES.md에 한 줄씩 남겨 22시에 사용자가 고를 수 있게 한다. Refero 이용 약관에 따라 결과를 대량으로 내려받거나 목록을 통째로 저장하지 않는다.
+
 | 목적 | 도구 |
 |---|---|
 | 주제·수익 검증 | Appllama `search_apps` (sort `revenue`, `revenue_min`, 가격 `in_app_purchases`), 필요하면 WebSearch로 시장 근거 |
 | 앱 구성·흐름 | Appllama `get_app`·`list_app_screens`·`list_flows`·`search_screens` (welcome → onboarding → paywall → core 순서로) / Refero `refero_search_flows`·`refero_search_screens`(platform `ios`)·`refero_get_screen_image` |
 | 색감·무드 | **Pinterest**: WebSearch에 `allowed_domains: ["pinterest.com"]`로 "<주제> app ui color palette", "<무드> aesthetic palette" 등을 검색하고, 핀 페이지 2~4개를 web-fetch 에이전트나 Playwright로 열어 이미지를 직접 본다. 로그인하지 않고, Pinterest 내부 API를 호출하거나 대량 수집하지 않는다. |
 | 타이포·레이아웃 감각 | Refero `refero_search_styles` → `refero_get_style` (1~2개만, 결과가 길다) |
-| 디자인 방향 | `frontend-design` 스킬 (코드 쓰기 전에 방향을 고정), `theme-picker` 스킬 (한글 폰트 짝) |
+| 디자인 방법론 | `refero-design` 스킬 (주), `theme-picker` 스킬 (한글 폰트 짝), `frontend-design` 스킬 (구현 세부 보조) |
 | 문구 | `design:ux-copy` 스킬 (온보딩·페이월·빈 상태) |
 | 리뷰 | `design:design-critique`, `design:accessibility-review` 스킬 (R2~R4) |
 | 그림 (선택) | 아이콘·일러스트가 필요하면 SVG로 직접 그리거나 `canvas-art` 스킬, Canva `generate-image`, Figma `generate_image`. 글자 넣은 이미지, 실존 브랜드·인물은 쓰지 않는다. |
@@ -65,12 +74,14 @@
    - 하나를 고르고 id를 정한다: `YYYY-MM-DD-영문슬러그` (예: `2026-12-21-tiny-budget`).
 2. **수익 모델 설계**: 무료로 주는 것 / Pro로 막는 것, 가격(원화, 월·연, 연간 할인, 무료 체험 여부), 근거가 된 비교 앱 가격, 전환 지점(어디서 페이월을 보여주나). 필요하면 일회성 구매·팁·제휴를 더한다.
 3. **구성 리서치**: 비교 앱 1~2개의 화면을 순서대로 본다. 온보딩 단계 수, 페이월 위치와 구성, 핵심 화면의 정보 구조를 메모한다. Refero에서 같은 화면 유형을 2~3개 더 본다.
-4. **색감 리서치**: Pinterest에서 무드 2~3개를 찾아 팔레트 하나를 고른다 (배경, 표면, 글자, 포인트, 보조 1~2색). 라이트·다크 모두 본문 대비 4.5:1 이상. Refero 스타일 1개로 타이포·여백 감각을 맞춘다.
+4. **색감·스타일 리서치**: Pinterest에서 무드 2~3개를 찾아 팔레트 하나를 고른다 (배경, 표면, 글자, 포인트 1색, 보조 1~2색). 라이트·다크 모두 본문 대비 4.5:1 이상. Refero 스타일은 검색 3~4번, 전체 열람 1~2개로 타이포·여백·표면 규칙을 정한다.
+   - `refero-design`의 반(反) AI 티 점검을 따른다: 근거 없이 남보라(indigo/violet) 포인트, 아이보리+세리프+흙빛의 "차분한 에디토리얼" 기본값, 이모지 아이콘, 장식용 카드 남발, 한 단어만 다른 서체로 바꾸는 제목을 쓰지 않는다. 핀이 그런 색을 가리키면 이 앱에 왜 맞는지 NOTES.md에 근거를 적는다.
+   - 코드를 쓰기 전에 **reference lock**(주 방향, 지킬 특징 3~5개, 빌려 올 세부 1~2개, 버릴 것, 토큰 약속)과 **decision ledger**(결정 | 출처 | 이유)를 NOTES.md에 먼저 쓴다.
 5. **제작**: 최소 구성은
    - 첫 화면(가치 제안 한 문장 + 시작) → 짧은 온보딩(3단계 이하, 개인화 질문) → 핵심 기능 → Pro 페이월 → 설정(데이터 초기화, 체험 해제).
    - 빈 상태·첫 사용 안내, 저장과 복원(localStorage), 다크 모드(`prefers-color-scheme`), 키보드·스크린리더로 쓸 수 있는 버튼.
    - `<title>`, `meta description`, OG 태그, `manifest.webmanifest`, `icon.svg`, `theme-color`.
-6. **NOTES.md** 작성: 한 줄 소개, 타깃 사용자와 문제, 수익 모델과 가격 근거, 참고한 레퍼런스(앱 이름·Refero 링크·핀 링크), 팔레트(hex), 출시하려면 필요한 것(결제 연결, 도메인, 스토어 포장), 회차 기록.
+6. **NOTES.md** 작성: 한 줄 소개, 타깃 사용자와 문제, 수익 모델과 가격 근거, 참고한 레퍼런스(앱 이름·Refero 링크·핀 링크), 팔레트(hex), reference lock과 decision ledger, 고르지 않은 대안 방향 2개, 출시하려면 필요한 것(결제 연결, 도메인, 스토어 포장), 회차 기록.
 7. **apps.json 등록**: `apps` 배열 맨 앞에 추가하고 `current`를 이 id로 바꾼다.
    ```json
    {
@@ -91,7 +102,7 @@
 ## 3. R2·R3·R4 · 개선
 
 1. `apps.json`의 `current` 앱이 오늘 R1을 마친 앱인지(`rounds`에 오늘 날짜 `r: 1`이 있는지) 확인한다. **없으면** (아침 회차가 실패했으면) 이번 회차에 R1을 대신 진행한다.
-2. 실제 주소를 `daily/tools/check.mjs`로 찍어 스크린샷을 직접 보고, `design:design-critique`로 문제를 찾는다. 회차 초점에 맞는 레퍼런스를 Appllama·Refero에서 1~3개 새로 본다.
+2. 실제 주소를 `daily/tools/check.mjs`로 찍어 스크린샷을 직접 보고, `refero-design`의 시각 QA(P0~P3 분류, reference lock과 비교)와 `design:design-critique`로 문제를 찾는다. P0~P2는 이번 회차에 고친다. 회차 초점에 맞는 레퍼런스를 Appllama·Refero에서 1~3개 새로 본다.
 3. 영향이 큰 순서로 개선 3~5개를 고르고 고친다. 앞 회차에서 잘 된 부분은 되돌리지 않는다.
    - **R2 (13:00) 핵심 기능**: 핵심 루프가 실제로 쓸모 있게 깊어졌나, 빈·오류·완료 상태, 입력 편의, 저장 안정성, 재방문 이유(기록·연속일·알림 문구).
    - **R3 (17:00) 수익화·비주얼**: 온보딩 → 페이월 흐름, 무료/Pro 경계가 납득되는지, 가격 화면의 정보 구조(연간/월간 토글, 혜택 3~5개, 체험 조건 명시), 업셀 위치. 비주얼은 레퍼런스와 나란히 놓고 여백·위계·움직임을 다듬는다. 아이콘·OG 이미지.
