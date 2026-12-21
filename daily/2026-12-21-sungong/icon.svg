@@ -1,12 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#FFFFFF"/>
-  <rect x="44" y="150" width="28" height="44" fill="#1F1F1F"/>
-  <rect x="44" y="234" width="28" height="44" fill="#1F1F1F"/>
-  <rect x="44" y="318" width="28" height="44" fill="#1F1F1F"/>
-  <path d="M104 120H468M104 392H468" stroke="#D4579A" stroke-width="8"/>
-  <ellipse cx="170" cy="256" rx="46" ry="74" fill="#1F1F1F"/>
-  <ellipse cx="290" cy="256" rx="46" ry="74" fill="#1F1F1F"/>
-  <clipPath id="c"><ellipse cx="410" cy="256" rx="46" ry="74"/></clipPath>
-  <rect x="360" y="262" width="100" height="80" fill="#BA1D21" clip-path="url(#c)"/>
-  <ellipse cx="410" cy="256" rx="43" ry="71" fill="none" stroke="#BA1D21" stroke-width="7"/>
+  <rect width="512" height="512" rx="112" fill="#04043A"/>
+  <circle cx="256" cy="256" r="196" fill="#FCBC24" fill-opacity=".08"/>
+  <circle cx="256" cy="256" r="150" fill="none" stroke="#FFFFFF" stroke-opacity=".14" stroke-width="44"/>
+  <circle cx="256" cy="256" r="150" fill="none" stroke="#FCBC24" stroke-width="44" stroke-linecap="round" stroke-dasharray="942.48" stroke-dashoffset="306.3" transform="rotate(-90 256 256)"/>
+  <circle cx="122.4" cy="324.1" r="30" fill="#FBE16F" stroke="#04043A" stroke-width="12"/>
 </svg>
