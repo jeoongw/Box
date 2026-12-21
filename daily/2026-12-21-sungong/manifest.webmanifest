@@ -1,0 +1,14 @@
+{
+  "name": "순공 — 진짜 공부한 시간만 마킹하는 타이머",
+  "short_name": "순공",
+  "description": "타이머가 켜져 있는 동안 10분마다 답안지 한 칸이 칠해지는 순공 시간 기록 앱",
+  "lang": "ko",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#F6F3F6",
+  "theme_color": "#F6F3F6",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
