@@ -1,0 +1,16 @@
+{
+  "name": "증량 — 다음에 들 무게를 알려 주는 헬스 기록",
+  "short_name": "증량",
+  "description": "세트마다 kg과 횟수만 적으면 다음 운동 때 들 무게와 바에 끼울 원판을 계산해 주는 헬스 기록장.",
+  "lang": "ko",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#0A0A0A",
+  "theme_color": "#0A0A0A",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
